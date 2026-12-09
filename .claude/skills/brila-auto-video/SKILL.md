@@ -50,3 +50,14 @@ BEFORE(첫 프레임부터 훅 자막) → PROCESS → AFTER 드롭(흰 플래�
 - 실행: `HF_HUB_DISABLE_XET=1 python tools/brila_video/narrate.py <out폴더> 1.2` (LINES만 영상에 맞게 수정). 환경 허용 주소: huggingface.co, cdn-lfs.huggingface.co, cdn-lfs.hf.co, cas-bridge.xethub.hf.co, us.aws.cdn.hf.co, cas-server.xethub.hf.co.
 - 설치가 막히면 우회하지 말고 멈춘 뒤 사장님께 알린다(모드를 Accept edits로 바꾸면 허용 창이 뜸).
 - 결과 보낼 때 "PPF 같은 영어 약자 발음 확인" 요청. 이상하면 한글 표기(피피에프)로 다시 생성.
+
+## 자동 업로드 (제작 끝나면 바로)
+- 사장님 지시(2026-12-08): 세로 영상은 인스타 릴스 · 유튜브 쇼츠 · 틱톡에 동시에 자동 업로드.
+- 경로: Higgsfield `media_upload` → curl PUT(upload.higgsfield.ai, 허용됨) → `media_confirm` → 공개 URL(d2ol7oe51mr4n9.cloudfront.net)
+  → Metricool `createScheduledPost` (blogId **8106122**, timezone Asia/Seoul), providers = instagram(REEL) + youtube(short) (+ tiktok 연결되면 추가).
+- youtubeData: title(쇼츠 제목 + #shorts), type "short", madeForKids false, category AUTOS_VEHICLES, tags. instagramData: type REEL. tiktokData: title, privacyOption PUBLIC_TO_EVERYONE.
+- 시간: 사장님이 안 정하면 `getBestTimeToPostByNetwork`로 고르고, 같은 날 영상끼리 겹치지 않게.
+- 발행 방식: 사장님이 계정 확인을 끝내기 전(아래)에는 draft:true로 저장하고 Metricool 플래너 링크를 보낸다. 확인 후에는 autoPublish:true 예약 발행.
+- 확인 필요: Metricool에 연결된 인스타는 brila_korea_team_myeongji, 사장님이 준 주소는 brila_team_myeongji. 같은 계정인지 확인 전까지 자동 발행 금지.
+- 틱톡: Metricool 브랜드에 아직 미연결. 사장님이 Metricool에서 TikTok 연결하면 providers에 추가.
+- 가로 롱폼은 같은 방식으로 youtube type "video" 단독 예약.
