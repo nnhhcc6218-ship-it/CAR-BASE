@@ -42,4 +42,11 @@ BEFORE(첫 프레임부터 훅 자막) → PROCESS → AFTER 드롭(흰 플래�
 - 원본 영상은 `ffmpeg -an -c:v libx264 -crf 18 -r 30`으로 H.264 변환 후 프레임 추출.
 - 최종 인코딩: 세로 `-b:v 3600k -maxrate 4500k`(20MB 이하), 오디오 `loudnorm=I=-14:TP=-1.5`.
 - 채널 분석: `collect.py`, `stats.py`, `rss.py`(yt-dlp + RSS). 이 환경에서 www.youtube.com 접속 허용됨.
-- 음성: Higgsfield seed_audio(크레딧 필요). 크레딧이 없으면 음악만 넣고 사장님 녹음을 권한다.
+## 나레이션 (기본: 모든 영상에 넣는다)
+- **기본 음성 = MeloTTS 한국어 여성 목소리**(무료, MIT). 사장님이 2026-12-04 "앞으로 모든 영상 이 음성으로" 지정. Higgsfield는 사장님이 따로 요청할 때만.
+- 대본: 장면 구간마다 1줄, 구간 길이 × 약 5음절/초 이내. 속도 1.2, 앞뒤 무음 제거 후 구간보다 길면 atempo 최대 1.12, 그래도 넘치면 문장을 줄여 다시 생성. 실제 사실만, 마지막 줄은 브랜드 CTA.
+- 믹싱: adelay로 구간 시작에 배치 → 음악 volume 0.6 + sidechaincompress(threshold 0.03, ratio 8) → loudnorm I=-14. 영상은 -c:v copy.
+- 설치 (새 작업창마다, scratch에): `apt-get install -y mecab libmecab-dev mecab-ipadic-utf8` → `python3.11 -m venv venv11` → `pip install torch torchaudio`(PyPI; download.pytorch.org는 막힘) → `pip install git+https://github.com/myshell-ai/MeloTTS.git` → `python -m unidic download` → `NLTK_ALLOW_PROXIED_URLOPEN=1 python -c "import nltk;[nltk.download(r) for r in ['cmudict','averaged_perceptron_tagger','averaged_perceptron_tagger_eng']]"`
+- 실행: `HF_HUB_DISABLE_XET=1 python tools/brila_video/narrate.py <out폴더> 1.2` (LINES만 영상에 맞게 수정). 환경 허용 주소: huggingface.co, cdn-lfs.huggingface.co, cdn-lfs.hf.co, cas-bridge.xethub.hf.co, us.aws.cdn.hf.co, cas-server.xethub.hf.co.
+- 설치가 막히면 우회하지 말고 멈춘 뒤 사장님께 알린다(모드를 Accept edits로 바꾸면 허용 창이 뜸).
+- 결과 보낼 때 "PPF 같은 영어 약자 발음 확인" 요청. 이상하면 한글 표기(피피에프)로 다시 생성.
